@@ -742,6 +742,8 @@ body::before {
   padding: 16px; overflow-y: auto;
 }
 .mode-overlay.hidden { display: none; }
+/* leaderboard must sit above the mode-select screen (opened from it) */
+#lbOverlay { z-index: 300; }
 .mode-box { width: 100%; max-width: 720px; text-align: center; }
 .mode-box .game-title { margin-bottom: 4px; }
 .mode-box .mode-q { color: var(--neon-cyan); font-size: 16px; margin: 8px 0 24px; }
