@@ -2196,7 +2196,7 @@ function submitAnswer(stage, timeUp = false) {
     ? `✅ ถูกต้อง! คำตอบ <span class="mono">${escHtml(given)}</span> · +${STAGE_POINTS[stage]} คะแนน — กดจั่วบัตรใบต่อไปได้เลย`
     : `❌ ${timeUp ? 'หมดเวลา! ' : ''}${given ? `คำตอบของคุณ <span class="mono">${escHtml(given)}</span> · ` : ''}เฉลยคือ <span class="mono">${escHtml(ans)}</span> — ดูคำอธิบายบนบัตร`;
   const fc = document.getElementById('fc' + stage);
-  if (fc && !fc.classList.contains('flipped')) fc.classList.add('flipped');
+  if (fc && !fc.classList.contains('flipped')) { fc.classList.add('flipped'); revealHistory(stage); }
   if ([0,1,2,3].every(i => decks[i].length === 0 && (!currentCard[i] || currentCard[i].checked)))
     setTimeout(openResults, 1500);
 }
@@ -2451,6 +2451,7 @@ function flipCard(stage) {
   if (!wasFlipped) {
     playFlip();
     stopTimer(stage);
+    revealHistory(stage);
   }
   fc.classList.toggle('flipped');
 }
@@ -2470,10 +2471,18 @@ function addToHistory(stage, card) {
   const hist = document.getElementById('hist'+stage);
   const item = document.createElement('div');
   item.className = 'history-item';
+  item.dataset.ans = card.a;
   item.innerHTML = `
     <span class="h-q">${card.q}</span>
-    <span class="h-a">${card.a}</span>`;
+    <span class="h-a">?</span>`;
   hist.insertBefore(item, hist.firstChild);
+}
+
+// show the answer in the history list only after the card is flipped / checked
+function revealHistory(stage) {
+  const item = document.getElementById('hist' + stage).firstChild;
+  if (!item || !item.dataset || item.dataset.ans === undefined) return;
+  item.querySelector('.h-a').innerHTML = item.dataset.ans;
 }
 
 // ══════════════════════════════════════════
